@@ -1,19 +1,8 @@
 use std::{cmp::min, vec};
 
 pub fn day_3(path: &str) {
-    let start = std::time::Instant::now();
-    let res = part_1(path);
-    println!(
-        "Part 1: {res} ({} ms)",
-        start.elapsed().as_secs_f64() * 1000.0f64
-    );
-
-    let start = std::time::Instant::now();
-    let res = part_2(path);
-    println!(
-        "Part 2: {res} ({} ms)",
-        start.elapsed().as_secs_f64() * 1000.0f64
-    )
+    timed_part!(1, part_1(path));
+    timed_part!(2, part_2(path));
 }
 
 // #[derive(Debug, Copy, Clone)]

@@ -2,15 +2,8 @@ pub fn day_2(pth: &str) {
     // read program
     let prog = std::fs::read_to_string(pth).expect("Failed to read file");
 
-    let start = std::time::Instant::now();
-    let p1 = part_1(&prog);
-    let elapsed = start.elapsed().as_secs_f64() * 1000.0f64;
-    println!("Part 1: ({} ms) {}", elapsed, p1);
-
-    let start = std::time::Instant::now();
-    let p2 = part_2(&prog);
-    let elapsed = start.elapsed().as_secs_f64() * 1000.0f64;
-    println!("Part 2: ({} ms) {}", elapsed, p2);
+    timed_part!(1, part_1(&prog));
+    timed_part!(2, part_2(&prog));
 }
 
 fn part_1(prog: &String) -> i32 {

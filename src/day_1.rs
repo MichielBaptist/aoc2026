@@ -13,11 +13,11 @@ pub fn day_1(pth: &str) {
                 acc
             });
 
-    part1(&lines);
-    part2(&lines);
+    timed_part!(1, part1(&lines));
+    timed_part!(2, part2(&lines));
 }
 
-fn part1(lines: &HashMap<i32, i32>) {
+fn part1(lines: &HashMap<i32, i32>) -> i32 {
     // keep track of highest 3, always sorted
     let mut highest_val = vec![0; 3];
     let mut highest_key = vec![0; 3];
@@ -48,11 +48,10 @@ fn part1(lines: &HashMap<i32, i32>) {
     }
 
     // multiply highest values
-    let mul = highest_key.iter().product::<i32>();
-    println!("Part 1: {}", mul);
+    highest_key.iter().product()
 }
 
-fn part2(lines: &HashMap<i32, i32>) {
+fn part2(lines: &HashMap<i32, i32>) -> i32 {
     // keep track of highest 3, always sorted
     let mut lowest_val = vec![i32::MAX; 3];
     let mut lowest_key = vec![0; 3];
@@ -83,6 +82,5 @@ fn part2(lines: &HashMap<i32, i32>) {
     }
 
     // multiply lowest values
-    let mul = lowest_key.iter().product::<i32>();
-    println!("Part 2: {}", mul);
+    lowest_key.iter().product()
 }

@@ -1,3 +1,12 @@
+macro_rules! timed_part {
+    ($part:expr, $call:expr) => {{
+        let start = std::time::Instant::now();
+        let result = $call;
+        let elapsed_ms = start.elapsed().as_secs_f64() * 1_000.0;
+        println!("Part {}: {result:<16} {elapsed_ms:>12.6} ms", $part);
+    }};
+}
+
 mod day_1;
 mod day_2;
 mod day_3;
