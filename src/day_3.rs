@@ -89,12 +89,12 @@ fn part_1(inp: &str) -> u32 {
     boxes
 }
 
-fn find(s: usize, e: usize, coords: &Coords, c: usize) -> Option<usize> {
-    // Note: branchless search is faster for this case.
+// fn find(s: usize, e: usize, coords: &Coords, c: usize) -> Option<usize> {
+//     // Note: branchless search is faster for this case.
 
-    // find index of first value with (row, col) where col > c
-    (s..e).find(|i| coords[*i].1 > c)
-}
+//     // find index of first value with (row, col) where col > c
+//     (s..e).find(|i| coords[*i].1 > c)
+// }
 
 fn part_2(inp: &str) -> u32 {
     // get data
@@ -147,7 +147,7 @@ fn part_2(inp: &str) -> u32 {
 
             // get indices of this row
             let start = row_start[row];
-            let end = (start + row_count[row]);
+            let end = start + row_count[row];
 
             // get first coord from left to right starting
             // at left + 1. Note the +1 since we don't want

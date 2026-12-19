@@ -7,23 +7,26 @@ macro_rules! timed_part {
     }};
 }
 
+macro_rules! day {
+    ($f:ident) => {{
+        println!("--- {} ---", stringify!($f));
+        $f(concat!("data/", stringify!($f), ".txt"));
+    }};
+}
+
 mod day_1;
 mod day_2;
 mod day_3;
+mod day_4;
 
 use day_1::day_1;
 use day_2::day_2;
 use day_3::day_3;
-
-fn print_day(i: i32) {
-    println!("--- Day {} ---", i);
-}
+use day_4::day_4;
 
 fn main() {
-    print_day(1);
-    day_1("data/day_1.txt");
-    print_day(2);
-    day_2("data/day_2.txt");
-    print_day(3);
-    day_3("data/day_3.txt");
+    day!(day_1);
+    day!(day_2);
+    day!(day_3);
+    day!(day_4);
 }
