@@ -1,5 +1,6 @@
 pub fn day_4(inp: &str) {
     timed_part!(1, part_1(inp));
+    timed_part!(1, part_1_simple(inp));
     timed_part!(2, part_2(inp));
 }
 
@@ -89,7 +90,8 @@ const SYMBOL_MASK: [u64; 6] = [
 ];
 
 // can be used with u8 to repeat a pattern
-const REPEAT: u64 = 0x0101_0101_0101_0101;
+// 0xAB * 0x_01_01 = 0x_AB_AB
+const REPEAT: u64 = 0x_0101_0101_0101_0101;
 
 fn shift_matrix() -> [u64; 15] {
     let mut shifts = [0; 15];
@@ -203,6 +205,57 @@ fn part_1(inp: &str) -> usize {
     total
 }
 
+fn smallest_d(buff: &[u8]) -> usize {
+    let buff_vec = buff.to_vec();
+
+    // allocate largest possible up front
+    // to avoid allocating the buffer for
+    // each try of 'd'
+    let mut first = vec![None; buff.len()];
+
+    (1..buff.len())
+        .find(|&d| scan(&buff_vec, d, &mut first))
+        .unwrap_or(buff.len())
+}
+
+fn part_1_simple(inp: &str) -> usize {
+    std::fs::read(inp)
+        .unwrap()
+        .split(|&b| b == b'\n')
+        .map(smallest_d)
+        .sum()
+}
+
+fn scan(buff: &Vec<u8>, d: usize, first: &mut Vec<Option<u8>>) -> bool {
+    // keep track of first non '?' in each col
+    // reset first vec
+    for i in 0..d {
+        first[i] = None;
+    }
+
+    buff.iter().enumerate().all(|(i, &c)| {
+        let r = &mut first[i % d];
+        if c == b'?' {
+            return true;
+        } else {
+            match *r {
+                None => {
+                    *r = Some(c);
+                    return true;
+                }
+                Some(v) => return v == c,
+            }
+        }
+    })
+}
+
 fn part_2(inp: &str) -> usize {
-    0
+    let buff: Vec<u8> = std::fs::read(inp)
+        .unwrap()
+        .iter()
+        .filter(|&&b| b != b'\n')
+        .map(|e| *e)
+        .collect();
+
+    smallest_d(&buff)
 }
