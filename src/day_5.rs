@@ -1,7 +1,8 @@
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 pub fn day_5(inp: &str) {
     timed_part!(1, part_1(&inp));
+    timed_part!(2, part_2(&inp));
 }
 #[derive(Debug)]
 enum Op {
@@ -64,15 +65,39 @@ fn part_1(inp: &str) -> usize {
 
     // Note: not using itertools here for caching results.
     let mut unique = HashSet::new();
-    for o1 in ops.iter() {
-        let r1 = o1.apply(0);
-        for o2 in ops.iter() {
-            let r2 = o2.apply(r1);
-            for o3 in ops.iter() {
-                let r3 = o3.apply(r2);
+    for r1 in ops.iter().map(|o| o.apply(0)) {
+        for r2 in ops.iter().map(|o| o.apply(r1)) {
+            for r3 in ops.iter().map(|o| o.apply(r2)) {
                 unique.insert(r3);
             }
         }
     }
     unique.iter().sum()
+}
+
+fn part_2(inp: &str) -> usize {
+    // get ops
+    let ops = parse(inp);
+
+    // bfs
+    let mut queue: VecDeque<usize> = VecDeque::new();
+    let mut visit: HashSet<usize> = HashSet::new();
+    queue.push_back(0 as usize);
+
+    while let Some(state) = queue.pop_front() {
+        // ignore states that exceed 4 digits
+        if state > 9999 {
+            continue;
+        }
+        if visit.contains(&state) {
+            continue;
+        }
+
+        visit.insert(state);
+
+        // apply all ops to this state
+        queue.extend(ops.iter().map(|op| op.apply(state)));
+    }
+
+    visit.iter().sum()
 }
