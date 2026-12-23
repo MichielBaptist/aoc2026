@@ -50,7 +50,7 @@ fn to_u64(l: &[u8]) -> (u64, u8, u8) {
 
     // println!("{l}");
     // show_bar(n);
-    // println!("size:   {s}");
+    // println!("size:   {s}");highest_val
     // println!("unique: {u}");
     // println!();
 
@@ -251,7 +251,7 @@ fn scan(buff: &Vec<u8>, d: usize, first: &mut Vec<Option<u8>>) -> bool {
 
 fn part_2(inp: &str) -> usize {
     let buff: Vec<u8> = std::fs::read(inp)
-        .unwrap()
+        .unwrap() // vec<u8>
         .iter()
         .filter(|&&b| b != b'\n')
         .map(|e| *e)

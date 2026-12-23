@@ -1,4 +1,4 @@
-use std::{cmp::max_by, collections::VecDeque};
+use std::collections::VecDeque;
 
 pub fn day_6(inp: &str) {
     timed_part!(1, part_1(inp));
@@ -36,7 +36,7 @@ fn make_graph(inp: &str) -> (Graph, [usize; N]) {
     (graph, count)
 }
 
-fn compute_distance(g: &Graph, count: &[usize; N], di: &mut Vec<usize>, i: usize) {
+fn compute_distance(g: &Graph, count: &[usize; N], di: &mut [usize], i: usize) {
     // bfs
     let mut visited = [false; N];
     let mut queue = VecDeque::new();
@@ -49,7 +49,7 @@ fn compute_distance(g: &Graph, count: &[usize; N], di: &mut Vec<usize>, i: usize
         }
 
         // set depth
-        di[i * N + next] = depth;
+        di[next] = depth;
 
         // add neigbours
         let n_neighbours = count[next];
@@ -115,7 +115,8 @@ fn part_1(inp: &str) -> usize {
         // }
 
         // update distance matrix
-        compute_distance(&graph, &count, &mut di, idx);
+        let mut row = &mut di[idx * N..];
+        compute_distance(&graph, &count, &mut row, idx);
 
         // compute max of new distances
         let new_distances = &di[idx * N..(idx + 1) * N];

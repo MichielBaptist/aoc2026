@@ -20,6 +20,7 @@ mod day_3;
 mod day_4;
 mod day_5;
 mod day_6;
+mod day_7;
 
 use day_1::day_1;
 use day_2::day_2;
@@ -27,6 +28,7 @@ use day_3::day_3;
 use day_4::day_4;
 use day_5::day_5;
 use day_6::day_6;
+use day_7::day_7;
 
 fn main() {
     day!(day_1);
@@ -35,4 +37,5 @@ fn main() {
     day!(day_4);
     day!(day_5);
     day!(day_6);
+    day!(day_7);
 }
