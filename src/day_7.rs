@@ -1,7 +1,6 @@
 use std::{
     collections::{HashMap, VecDeque},
     fmt::Display,
-    iter,
 };
 
 pub fn day_7(inp: &str) {
