@@ -1,10 +1,12 @@
 use std::{
     collections::{HashMap, VecDeque},
     fmt::Display,
+    iter,
 };
 
 pub fn day_7(inp: &str) {
     timed_part!(1, part_1(inp));
+    timed_part!(2, part_2(inp));
 }
 
 type NodeId = usize;
@@ -41,7 +43,14 @@ fn update_idxs(i: NodeId, i2i: &mut HashMap<usize, usize>) -> NodeId {
     *i2i.entry(i).or_insert(idx)
 }
 
-fn parse_ops(inp: &str) -> (Vec<Vec<usize>>, Vec<Op>, Vec<Option<Point>>, usize) {
+fn parse_ops(
+    inp: &str,
+) -> (
+    Vec<Vec<usize>>,       // node -> [idx]
+    Vec<Op>,               // [ops]
+    Vec<Option<Point>>,    // node -> value
+    HashMap<usize, usize>, // to_id(str) -> idx
+) {
     let content = std::fs::read_to_string(inp).unwrap();
     let lines = content.lines();
 
@@ -121,7 +130,7 @@ fn parse_ops(inp: &str) -> (Vec<Vec<usize>>, Vec<Op>, Vec<Option<Point>>, usize)
         .map(|i| values.remove(&i))
         .collect::<Vec<_>>();
 
-    (i2i, ops, values, id_to_idx[&to_id("SHOVEL")])
+    (i2i, ops, values, id_to_idx)
 }
 
 fn connected(node_eqs: &Vec<Vec<usize>>, ops: &Vec<Op>, start: usize) -> Vec<bool> {
@@ -154,12 +163,15 @@ fn connected(node_eqs: &Vec<Vec<usize>>, ops: &Vec<Op>, start: usize) -> Vec<boo
     visit
 }
 
-fn part_1(inp: &str) -> String {
-    let (node_eqs, eqs, mut values, shovel) = parse_ops(inp);
-
+fn find_value(
+    node_eqs: &Vec<Vec<usize>>,
+    eqs: &Vec<Op>,
+    values: &mut Vec<Option<Point>>,
+    target: usize,
+) -> (i32, i32) {
     // flood the graphstarting at SHOVEL to get initial set of leaves
     // this avoids having to propagate all leaves.
-    let conn = connected(&node_eqs, &eqs, shovel);
+    let conn = connected(&node_eqs, &eqs, target);
     let leaves = conn
         .iter()
         .enumerate()
@@ -182,7 +194,7 @@ fn part_1(inp: &str) -> String {
         // mark visited
         visit[idx] = true;
 
-        if idx == shovel {
+        if idx == target {
             break;
         }
 
@@ -227,8 +239,8 @@ fn part_1(inp: &str) -> String {
                         queue.push_back(*i);
                     }
                     (Some(p), None) => {
-                        values[*i] = Some((p.0 - shift.0, p.1 - shift.1));
-                        queue.push_back(*i);
+                        values[*j] = Some((p.0 - shift.0, p.1 - shift.1));
+                        queue.push_back(*j);
                     }
                     _ => {}
                 },
@@ -236,7 +248,152 @@ fn part_1(inp: &str) -> String {
         }
     }
 
-    let (x, y) = values[shovel].unwrap();
+    values[target].unwrap()
+}
 
+fn part_1(inp: &str) -> String {
+    let (node_eqs, eqs, mut values, id_to_idx) = parse_ops(inp);
+    let shovel = id_to_idx[&to_id("SHOVEL")];
+    let (x, y) = find_value(&node_eqs, &eqs, &mut values, shovel);
     format!("{x},{y}")
+}
+
+fn build_system(
+    node_eqs: &Vec<Vec<usize>>,
+    eqs: &Vec<Op>,
+    values: &Vec<Option<Point>>,
+    target: usize,
+) -> (Vec<Vec<f64>>, Vec<(f64, f64)>) {
+    let conn = connected(node_eqs, eqs, target);
+
+    // get all nodes that are connected to the main graph
+    let mut nodes = (0..conn.len())
+        .filter(|&i| conn[i] && i != target)
+        .collect::<Vec<_>>();
+    nodes.push(target);
+    let n = nodes.len();
+
+    // node idx -> column in A
+    let mut col = vec![0; conn.len()];
+    for (c, &i) in nodes.iter().enumerate() {
+        col[i] = c;
+    }
+
+    // Ax = b
+    let mut a = Vec::new();
+    let mut b = Vec::new();
+
+    // [0, 0, ..., 1, ...] = [(x,y)]
+    for &i in &nodes {
+        if let Some(p) = values[i] {
+            let mut row = vec![0.0; n];
+            row[col[i]] = 1.0;
+            a.push(row);
+            b.push((p.0 as f64, p.1 as f64));
+        }
+    }
+
+    // get only ops that belong in the connected graph
+    // checks if the op contains a node in the main graph
+    // since we know that there is no connection between
+    // main graph and other subgraphs, we only need to check 1 node.
+    let conn_eqs = eqs.iter().filter(|eq| match eq {
+        Op::Be(i, _, _) => conn[*i],
+        Op::Re(i, _, _) => conn[*i],
+    });
+
+    for eq in conn_eqs {
+        let mut row = vec![0.0; n];
+        match eq {
+            // P_i = (P_l + P_r) / 2  -->  2 P_i - P_l - P_r = 0
+            Op::Be(i, l, r) => {
+                row[col[*i]] = 2.0;
+                row[col[*l]] = -1.0;
+                row[col[*r]] = -1.0;
+                b.push((0.0, 0.0));
+            }
+            // P_i = P_j + shift  -->  P_i - P_j = shift
+            Op::Re(i, j, shift) => {
+                row[col[*i]] = 1.0;
+                row[col[*j]] = -1.0;
+                b.push((shift.0 as f64, shift.1 as f64));
+            }
+        }
+        a.push(row);
+    }
+
+    (a, b)
+}
+
+fn solve(a: &mut Vec<Vec<f64>>, b: &mut Vec<(f64, f64)>) {
+    // integer based gaussian elimination ended up with overflows...
+    // https://en.wikipedia.org/wiki/Gaussian_elimination
+
+    let mut r = 0;
+    let mut c = 0;
+
+    let rows = a.len();
+    let cols = a[0].len();
+
+    while r < rows && c < cols {
+        let pivot_row = (r..rows)
+            .max_by(|i, j| a[*i][c].abs().total_cmp(&a[*j][c].abs()))
+            .unwrap();
+        let p = a[pivot_row][c];
+
+        // println!("{r:<3} {c:<3}. {pivot_row:<3} {p:<3}");
+
+        // for i in r..rows {
+        //     println!("[{i}] {}", a[i][c]);
+        // }
+
+        if p.abs() < 1e-9 {
+            c += 1;
+            continue;
+        }
+
+        a.swap(r, pivot_row);
+        b.swap(r, pivot_row);
+
+        for i in (r + 1)..rows {
+            let v = a[i][c] / p;
+            if v == 0.0 {
+                continue;
+            }
+
+            // update rows
+            for j in (c + 1)..cols {
+                a[i][j] -= v * a[r][j];
+            }
+            a[i][c] = 0.0;
+
+            // update b
+            b[i].0 -= v * b[r].0;
+            b[i].1 -= v * b[r].1;
+        }
+
+        r += 1;
+        c += 1;
+    }
+}
+
+fn part_2(inp: &str) -> String {
+    // of course, the graph navigation method
+    // does not work since information cannot
+    // propagate beyond the "between" nodes
+
+    let (node_eqs, eqs, values, id_to_idx) = parse_ops(inp);
+    let x = id_to_idx[&to_id("X")];
+
+    let (mut a, mut b) = build_system(&node_eqs, &eqs, &values, x);
+
+    solve(&mut a, &mut b);
+
+    // X is the last column, so the last row is p * X = b
+    let m = a.len();
+    let n = a[0].len();
+    let p = a[m - 1][n - 1];
+    let (x, y) = b[m - 1];
+    let (x, y) = (x / p, y / p);
+    format!("{},{}", x.round(), y.round())
 }
