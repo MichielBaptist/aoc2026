@@ -1,8 +1,4 @@
-use std::{
-    collections::HashMap,
-    fmt::Display,
-    ops::{BitAnd, BitOr, BitOrAssign, BitXor, Not, Shl, Shr},
-};
+use std::ops::{BitAnd, BitOr, BitOrAssign, BitXor, Not, Shl, Shr};
 
 pub fn day_9(inp: &str) {
     timed_part!(1, part_1(inp));
@@ -60,12 +56,12 @@ impl Row {
         self.vals[i] & (1u64 << j) > 0
     }
 
-    fn show(&self) {
-        print!("{:0>64b}", self.vals[0]);
-        print!("{:0>64b}", self.vals[1]);
-        print!("{:0>12b}", self.vals[2] >> 52);
-        println!();
-    }
+    // fn show(&self) {
+    //     print!("{:0>64b}", self.vals[0]);
+    //     print!("{:0>64b}", self.vals[1]);
+    //     print!("{:0>12b}", self.vals[2] >> 52);
+    //     println!();
+    // }
 
     fn count_ones(&self) -> u32 {
         self.vals.map(|e| e.count_ones()).iter().sum()
@@ -205,8 +201,6 @@ fn directions(c: u8) -> u8 {
         _ => panic!("Found unknown character..."),
     }
 }
-
-const U64: usize = 64usize;
 
 fn parse(
     inp: &str,
