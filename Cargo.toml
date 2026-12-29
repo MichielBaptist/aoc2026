@@ -2,3 +2,7 @@
 name = "aoc_2026"
 version = "0.1.0"
 edition = "2024"
+
+[dependencies]
+itertools = "0.16.0"
+ndarray = "0.17.2"

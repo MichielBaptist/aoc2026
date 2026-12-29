@@ -15,6 +15,7 @@ macro_rules! day {
 }
 
 mod day_1;
+mod day_10;
 mod day_11;
 mod day_2;
 mod day_3;
@@ -34,6 +35,7 @@ use day_6::day_6;
 use day_7::day_7;
 use day_8::day_8;
 use day_9::day_9;
+use day_10::day_10;
 use day_11::day_11;
 
 fn main() {
@@ -46,5 +48,6 @@ fn main() {
     day!(day_7);
     day!(day_8);
     day!(day_9);
+    day!(day_10);
     day!(day_11);
 }
