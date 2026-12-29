@@ -31,7 +31,7 @@ fn step_back(j: usize) -> usize {
     let s = src_start(n);
 
     // 2n - (j -s)
-    2 * n - j + s
+    2 * n - (j - s)
 }
 
 fn find_source(j: usize, base: usize) -> usize {
